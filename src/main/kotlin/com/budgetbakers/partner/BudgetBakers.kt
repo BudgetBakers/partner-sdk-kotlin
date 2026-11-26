@@ -1,7 +1,9 @@
 // The SDK surface: client-scoped ergonomics that hide the X-Client-Id header,
 // lazy cursor pagination, automatic Idempotency-Key on creates (explicit
-// override supported), and a connect-session polling helper. Reads and creates
-// live on /v2; the connection lifecycle actions live on /v1. Every call blocks.
+// override supported), and a connect-session polling helper. Every call goes
+// to /v2 and unwraps {data}; the connection lifecycle actions, connect sessions
+// and partner config also accept the bare body they answered before 0.3.0. Every
+// call blocks.
 
 package com.budgetbakers.partner
 
@@ -115,20 +117,19 @@ class ClientScope internal constructor(
         transport.requestUnit("DELETE", "/v2/clients/${encodePathSegment(clientId)}", clientId)
     }
 
-    // Lifecycle actions (create, delete, refresh, reconnect, revoke) live on /v1.
     inner class Connections internal constructor() {
         @JvmOverloads
         fun create(providerId: String, idempotencyKey: String? = null): ConnectionCreateResponse =
-            transport.request(
+            transport.requestDataIfPresent(
                 "POST",
-                "/v1/connections",
+                "/v2/connections",
                 transport.type(ConnectionCreateResponse::class.java),
                 clientId = clientId,
                 body = mapOf("providerId" to providerId),
                 idempotencyKey = idempotencyKey ?: UUID.randomUUID().toString(),
             )
 
-        /** The stored connection record: state, provider, consent expiry. */
+        /** The stored connection record: state, provider, consent expiry, last refresh. */
         fun get(connectionId: String): Connection = transport.requestData(
             "GET",
             "/v2/connections/${encodePathSegment(connectionId)}",
@@ -137,21 +138,22 @@ class ClientScope internal constructor(
         )
 
         fun delete(connectionId: String) {
-            transport.requestUnit("DELETE", "/v1/connections/${encodePathSegment(connectionId)}", clientId)
+            transport.requestUnit("DELETE", "/v2/connections/${encodePathSegment(connectionId)}", clientId)
         }
 
-        fun refresh(connectionId: String): RefreshAccepted = transport.request(
+        /** `nextRefreshPossibleAt` is null while the refresh runs; read the connection after it finishes. */
+        fun refresh(connectionId: String): RefreshAccepted = transport.requestDataIfPresent(
             "POST",
-            "/v1/connections/${encodePathSegment(connectionId)}/refresh",
+            "/v2/connections/${encodePathSegment(connectionId)}/refresh",
             transport.type(RefreshAccepted::class.java),
             clientId = clientId,
         )
 
         @JvmOverloads
         fun reconnect(connectionId: String, idempotencyKey: String? = null): ConnectionCreateResponse =
-            transport.request(
+            transport.requestDataIfPresent(
                 "POST",
-                "/v1/connections/${encodePathSegment(connectionId)}/reconnect",
+                "/v2/connections/${encodePathSegment(connectionId)}/reconnect",
                 transport.type(ConnectionCreateResponse::class.java),
                 clientId = clientId,
                 body = emptyMap<String, Any>(),
@@ -160,7 +162,7 @@ class ClientScope internal constructor(
 
         /** Idempotent: revoking an already-Inactive connection is a no-op. */
         fun revoke(connectionId: String) {
-            transport.requestUnit("PATCH", "/v1/connections/${encodePathSegment(connectionId)}/revoke", clientId)
+            transport.requestUnit("PATCH", "/v2/connections/${encodePathSegment(connectionId)}/revoke", clientId)
         }
 
         /** Every account of the connection, all pages walked; `Disabled` (unselected) accounts included. */
@@ -236,7 +238,7 @@ class ClientScope internal constructor(
             val body = linkedMapOf<String, Any>("returnUrl" to returnUrl)
             if (providerId != null) body["providerId"] = providerId
             if (connectionId != null) body["connectionId"] = connectionId
-            return transport.request(
+            return transport.requestDataIfPresent(
                 "POST",
                 "/v2/connect-sessions",
                 transport.type(ConnectSessionCreateResponse::class.java),
@@ -246,7 +248,7 @@ class ClientScope internal constructor(
             )
         }
 
-        fun get(sessionId: String): ConnectSession = transport.request(
+        fun get(sessionId: String): ConnectSession = transport.requestDataIfPresent(
             "GET",
             "/v2/connect-sessions/${encodePathSegment(sessionId)}",
             transport.type(ConnectSession::class.java),
@@ -376,7 +378,7 @@ class BudgetBakers @JvmOverloads constructor(
     inner class Partner internal constructor() {
         /** Capability discovery: self-description of the calling partner and key mode. */
         fun getConfig(): PartnerConfigResponse =
-            transport.request("GET", "/v2/partner/config", transport.type(PartnerConfigResponse::class.java))
+            transport.requestDataIfPresent("GET", "/v2/partner/config", transport.type(PartnerConfigResponse::class.java))
     }
 
     class Builder internal constructor(private val apiKey: String) {

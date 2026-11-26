@@ -127,6 +127,26 @@ internal class Transport(
         return envelope.data
     }
 
+    /**
+     * request() for the operations that answered bare bodies before 0.3.0: the
+     * envelope's `data` when the body is `{"data": {...}}`, else the bare body, so a
+     * deployment that has not wrapped them yet keeps working.
+     */
+    fun <T> requestDataIfPresent(
+        method: String,
+        path: String,
+        type: JavaType,
+        clientId: String? = null,
+        body: Any? = null,
+        idempotencyKey: String? = null,
+    ): T {
+        val text = send(method, path, clientId, emptyList(), body, idempotencyKey)
+        val tree: JsonNode = json.readTree(text ?: "null")
+        val data = tree.get("data")
+        val node = if (tree.isObject && data != null && data.isObject) data else tree
+        return json.readerFor(type).readValue(node)
+    }
+
     fun <T> request(
         method: String,
         path: String,

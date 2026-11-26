@@ -48,7 +48,14 @@ data class Connection @JvmOverloads constructor(
     /** `Pending`, `Active`, `Inactive` or `Disabled`. */
     val state: String? = null,
     val providerId: String? = null,
+    /** Expiry of the current consent, the one granted most recently. */
     val consentExpiresAt: String? = null,
+    /** When the current consent was revoked; null while it is not. */
+    val consentRevokedAt: String? = null,
+    val lastRefreshedAt: String? = null,
+    val nextRefreshPossibleAt: String? = null,
+    /** `running`, `succeeded` or `failed` for the newest data fetch; null when none has been recorded. */
+    val refreshState: String? = null,
 )
 
 data class ConnectionCreateResponse(
@@ -60,6 +67,7 @@ data class ConnectionCreateResponse(
 data class RefreshAccepted @JvmOverloads constructor(
     val status: String,
     val nextRefreshPossibleAt: String? = null,
+    val connectionId: String? = null,
 )
 
 data class ConnectSession @JvmOverloads constructor(
@@ -96,6 +104,8 @@ data class EnrichmentCategory @JvmOverloads constructor(
     val categoryName: String? = null,
     val subcategoryId: Int? = null,
     val subcategoryName: String? = null,
+    val categoryKey: String? = null,
+    val subcategoryKey: String? = null,
 )
 
 data class Merchant @JvmOverloads constructor(
@@ -104,7 +114,7 @@ data class Merchant @JvmOverloads constructor(
     val logoUri: String? = null,
 )
 
-/** Null on the transaction when enrichment is disabled for the partner. */
+/** Null on a transaction that was not enriched at ingest (enrichment disabled for the partner at that time). */
 data class Enrichment @JvmOverloads constructor(
     val recurrent: Boolean,
     val category: EnrichmentCategory? = null,

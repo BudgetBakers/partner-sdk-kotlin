@@ -101,9 +101,9 @@ Verify over the raw request body bytes, before any JSON parsing.
   payloads (plus `subscriptionStatus` on accounts and `seq`/`createdSeq`/
   `recordDate` on transactions). State and status values are strings, so a
   new server value never breaks parsing.
-- **Paths** - reads and creates call `/v2` and unwrap the `{"data": ...}`
-  envelope; the connection lifecycle actions (`connections.create/delete/
-  refresh/reconnect/revoke`) call `/v1`, where they live today.
+- **Paths** - every call goes to `/v2` and unwraps the `{"data": ...}`
+  envelope. The connection lifecycle actions, connect sessions and partner
+  config also accept the bare body they answered before 0.3.0.
   `clients.getByExternalId` returns `null` when nothing matches.
 - **Threads** - one `BudgetBakers` instance is safe to share; it is
   `Closeable` for try-with-resources.
@@ -122,7 +122,7 @@ monorepo, so a standalone copy builds with `assemble`.
 ## Documentation
 
 Guides and the API reference: <https://aisp-docs.bbapi.io>. Questions:
-[integration@budgetbakers.com](mailto:integration@budgetbakers.com).
+[partners@budgetbakers.com](mailto:partners@budgetbakers.com).
 
 ## Licence
 

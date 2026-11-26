@@ -211,7 +211,12 @@ private val OPS: Map<String, (Ctx) -> Any?> = mapOf(
     },
     "connectionsV2.get" to { c ->
         val conn = c.scope().connections.get(s(c.args, "connectionId"))
-        linkedMapOf("id" to conn.id, "state" to conn.state, "consentExpiresAt" to conn.consentExpiresAt)
+        linkedMapOf(
+            "id" to conn.id,
+            "state" to conn.state,
+            "consentExpiresAt" to conn.consentExpiresAt,
+            "consentRevokedAt" to conn.consentRevokedAt,
+        )
     },
     "providersV2.listAll" to { c ->
         val codes = mutableListOf<String?>()

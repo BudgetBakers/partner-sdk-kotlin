@@ -86,7 +86,7 @@ mavenPublishing {
             developer {
                 id.set("budgetbakers")
                 name.set("BudgetBakers")
-                email.set("integration@budgetbakers.com")
+                email.set("partners@budgetbakers.com")
                 organization.set("BudgetBakers s.r.o.")
                 organizationUrl.set("https://budgetbakers.com")
             }

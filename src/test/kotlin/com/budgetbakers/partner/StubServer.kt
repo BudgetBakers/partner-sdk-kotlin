@@ -104,7 +104,7 @@ const val CONFIG_BODY =
         """"enrichment":false,"autoRevokeAfterCreate":false,"nonRegulatedProviders":false},""" +
         """"webhook":{"signatureVersion":"v1"},"consentDuration":"P90D","countries":["CZ"]}"""
 const val CLIENT_JSON = """{"id":"c1","externalId":"u1","email":"u@x.test","countryCode":"CZ"}"""
-const val CONNECTION_JSON = """{"id":"x1","state":"Active","providerId":"p1","consentExpiresAt":"2026-10-27T00:00:00Z"}"""
+const val CONNECTION_JSON = """{"id":"x1","state":"Active","providerId":"p1","consentExpiresAt":"2026-10-27T00:00:00Z","consentRevokedAt":"2026-11-02T09:12:00Z"}"""
 const val ACCOUNT_JSON =
     """{"id":"a1","subscriptionStatus":"Active","name":"Main","type":"Current","balance":"1234.56","currencyCode":"CZK","iban":null}"""
 const val CREATE_CONNECTION_BODY = """{"connectionId":"x1","redirectUrl":"https://bank.test/auth","expiresAt":"2026-10-01T10:00:00Z"}"""

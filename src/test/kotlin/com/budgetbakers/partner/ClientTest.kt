@@ -58,17 +58,17 @@ class ClientTest {
         Op("connectSessions.get", "GET", "/v2/connect-sessions/s1", Reply(200, sessionBody("Fetching"))) {
             it.client("c1").connectSessions.get("s1")
         },
-        Op("connections.create", "POST", "/v1/connections", Reply(201, CREATE_CONNECTION_BODY)) {
+        Op("connections.create", "POST", "/v2/connections", Reply(201, CREATE_CONNECTION_BODY)) {
             it.client("c1").connections.create("p1")
         },
-        Op("connections.delete", "DELETE", "/v1/connections/x1", Reply(204)) { it.client("c1").connections.delete("x1") },
-        Op("connections.refresh", "POST", "/v1/connections/x1/refresh", Reply(202, """{"status":"Accepted"}""")) {
+        Op("connections.delete", "DELETE", "/v2/connections/x1", Reply(204)) { it.client("c1").connections.delete("x1") },
+        Op("connections.refresh", "POST", "/v2/connections/x1/refresh", Reply(202, """{"status":"Accepted"}""")) {
             it.client("c1").connections.refresh("x1")
         },
-        Op("connections.reconnect", "POST", "/v1/connections/x1/reconnect", Reply(201, CREATE_CONNECTION_BODY)) {
+        Op("connections.reconnect", "POST", "/v2/connections/x1/reconnect", Reply(201, CREATE_CONNECTION_BODY)) {
             it.client("c1").connections.reconnect("x1")
         },
-        Op("connections.revoke", "PATCH", "/v1/connections/x1/revoke", Reply(200)) { it.client("c1").connections.revoke("x1") },
+        Op("connections.revoke", "PATCH", "/v2/connections/x1/revoke", Reply(200)) { it.client("c1").connections.revoke("x1") },
     )
 
     private fun run(op: Op): Recorded {
@@ -78,7 +78,7 @@ class ClientTest {
     }
 
     @TestFactory
-    fun `reads and creates on v2, lifecycle actions on v1`(): List<DynamicTest> = operations.map { op ->
+    fun `every operation on v2`(): List<DynamicTest> = operations.map { op ->
         DynamicTest.dynamicTest("${op.name} calls ${op.method} ${op.path}") {
             val call = run(op)
             assertEquals(op.method, call.method)
@@ -146,7 +146,7 @@ class ClientTest {
         assertEquals(Client("c1", "u1", "u@x.test", "CZ"), bb.clients.create(ClientCreateRequest("u@x.test", "CZ", "u1")))
         assertEquals("c1", bb.clients.get("c1").id)
         assertEquals(
-            Connection("x1", "Active", "p1", "2026-10-27T00:00:00Z"),
+            Connection("x1", "Active", "p1", "2026-10-27T00:00:00Z", "2026-11-02T09:12:00Z"),
             bb.client("c1").connections.get("x1"),
         )
         val account = bb.client("c1").accounts.get("a1")
